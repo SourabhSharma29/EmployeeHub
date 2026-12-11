@@ -1,4 +1,4 @@
-using EmployeeHub.Data;
+using EmployeeHub.Web.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 

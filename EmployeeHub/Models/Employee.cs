@@ -29,5 +29,9 @@ namespace EmployeeHub.Web.Models
         public DateTime JoiningDate { get; set; }
 
         public bool IsActive { get; set; }
+
+        public int DepartmentId { get; set; }
+
+        public Department? Department { get; set; }
     }
 }

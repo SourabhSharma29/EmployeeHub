@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-
+using EmployeeHub.Web.Data;
 namespace EmployeeHub.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
