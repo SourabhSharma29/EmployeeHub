@@ -1,6 +1,8 @@
 ﻿using EmployeeHub.Web.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using EmployeeHub.Web.Models;
 
 namespace EmployeeHub.Web.Controllers
 {
@@ -22,5 +24,131 @@ namespace EmployeeHub.Web.Controllers
 
             return View(employees);
         }
+
+        public async Task<IActionResult> Create()
+        {
+            ViewBag.DepartmentId = new SelectList(
+                await _context.Departments.ToListAsync(),
+                "DepartmentId",
+                "DepartmentName"
+            );
+
+            return View();
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Employee employee)
+        {
+            if (ModelState.IsValid)
+            {
+                _context.Employees.Add(employee);
+
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            ViewBag.DepartmentId = new SelectList(
+                await _context.Departments.ToListAsync(),
+                "DepartmentId",
+                "DepartmentName",
+                employee.DepartmentId
+            );
+
+            return View(employee);
+        }
+
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var employee = await _context.Employees.FindAsync(id);
+
+            if (employee == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.DepartmentId = new SelectList(
+                await _context.Departments.ToListAsync(),
+                "DepartmentId",
+                "DepartmentName",
+                employee.DepartmentId
+            );
+
+            return View(employee);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Employee employee)
+        {
+            if (id != employee.EmployeeId)
+            {
+                return NotFound();
+            }
+
+            if (ModelState.IsValid)
+            {
+                _context.Employees.Update(employee);
+
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            ViewBag.DepartmentId = new SelectList(
+                await _context.Departments.ToListAsync(),
+                "DepartmentId",
+                "DepartmentName",
+                employee.DepartmentId
+            );
+
+            return View(employee);
+        }
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var employee = await _context.Employees
+                .Include(e => e.Department)
+                .FirstOrDefaultAsync(e => e.EmployeeId == id);
+
+            if (employee == null)
+            {
+                return NotFound();
+            }
+
+            return View(employee);
+        }
+
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var employee = await _context.Employees.FindAsync(id);
+
+            if (employee == null)
+            {
+                return NotFound();
+            }
+
+            _context.Employees.Remove(employee);
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
+        }
+
+
     }
 }

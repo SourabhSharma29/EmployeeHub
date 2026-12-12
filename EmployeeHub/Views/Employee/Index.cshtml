@@ -23,6 +23,7 @@
                 <th>Joining Date</th>
                 <th>Department</th>
                 <th>Status</th>
+                <th>Actions</th>
             </tr>
         </thead>
 
@@ -50,6 +51,21 @@
                     <td>
                         @(employee.IsActive ? "Active" : "Inactive")
                     </td>
+
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@employee.EmployeeId"
+                           class="btn btn-warning btn-sm">
+                            Edit
+                        </a>
+                        <a asp-action="Delete"
+                           asp-route-id="@employee.EmployeeId"
+                           class="btn btn-danger btn-sm">
+                            Delete
+                        </a>
+
+                    </td>
+
                 </tr>
             }
 
