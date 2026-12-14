@@ -16,14 +16,93 @@ namespace EmployeeHub.Web.Controllers
         }
 
         // GET: Employee
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+     string searchString,
+     int? departmentId,
+     string sortOrder,
+     int pageNumber = 1)
         {
-            var employees = await _context.Employees
+            int pageSize = 5;
+
+            // Sorting links
+            ViewBag.NameSort = sortOrder == "name"
+                ? "name_desc" : "name";
+
+            ViewBag.SalarySort = sortOrder == "salary"
+                ? "salary_desc" : "salary";
+
+            ViewBag.DateSort = sortOrder == "date"
+                ? "date_desc" : "date";
+
+            // Base query
+            var employees = _context.Employees
                 .Include(e => e.Department)
+                .AsQueryable();
+
+            // Search
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                employees = employees.Where(e =>
+                    e.FirstName.Contains(searchString) ||
+                    e.LastName.Contains(searchString) ||
+                    e.Email.Contains(searchString));
+            }
+
+            // Department filter
+            if (departmentId.HasValue)
+            {
+                employees = employees.Where(e =>
+                    e.DepartmentId == departmentId.Value);
+            }
+
+            // Sorting
+            employees = sortOrder switch
+            {
+                "name" => employees.OrderBy(e => e.FirstName),
+
+                "name_desc" => employees.OrderByDescending(e => e.FirstName),
+
+                "salary" => employees.OrderBy(e => e.Salary),
+
+                "salary_desc" => employees.OrderByDescending(e => e.Salary),
+
+                "date" => employees.OrderBy(e => e.JoiningDate),
+
+                "date_desc" => employees.OrderByDescending(e => e.JoiningDate),
+
+                _ => employees.OrderBy(e => e.EmployeeId)
+            };
+
+            // Total records
+            int totalRecords = await employees.CountAsync();
+
+            // Total pages
+            int totalPages = (int)Math.Ceiling(
+                totalRecords / (double)pageSize);
+
+            // Pagination
+            var employeeList = await employees
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
 
-            return View(employees);
+            // Department dropdown
+            ViewBag.Departments = await _context.Departments
+                .Where(d => d.IsActive)
+                .ToListAsync();
+
+            // Preserve filter values
+            ViewBag.SearchString = searchString;
+            ViewBag.DepartmentId = departmentId;
+            ViewBag.CurrentSort = sortOrder;
+
+            // Pagination information
+            ViewBag.CurrentPage = pageNumber;
+            ViewBag.TotalPages = totalPages;
+
+            return View(employeeList);
         }
+
 
         public async Task<IActionResult> Create()
         {

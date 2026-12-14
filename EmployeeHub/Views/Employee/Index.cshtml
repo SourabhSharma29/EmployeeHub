@@ -10,17 +10,95 @@
 
     <p>Here is the list of all employees.</p>
 
+
+    <form asp-action="Index" method="get">
+
+        <div class="row mb-3">
+
+            <!-- Search -->
+            <div class="col-md-5">
+
+                <input type="text"
+                       name="searchString"
+                       value="@ViewBag.SearchString"
+                       class="form-control"
+                       placeholder="Search by name or email..." />
+
+            </div>
+
+            <!-- Department Filter -->
+            <div class="col-md-4">
+
+                <select name="departmentId" class="form-select">
+
+                    <option value="">All Departments</option>
+
+                    @foreach (var department in ViewBag.Departments)
+                    {
+                        <option value="@department.DepartmentId"
+                                selected="@(ViewBag.DepartmentId == department.DepartmentId)">
+                            @department.DepartmentName
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <!-- Buttons -->
+            <div class="col-md-3">
+
+                <button type="submit" class="btn btn-primary">
+                    Search / Filter
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Clear
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
     <table class="table table-bordered table-striped">
 
         <thead>
             <tr>
                 <th>Employee ID</th>
-                <th>First Name</th>
-                <th>Last Name</th>
+
+                <th>
+                    <a asp-action="Index"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-departmentId="@ViewBag.DepartmentId"
+                       asp-route-sortOrder="@ViewBag.NameSort">
+                        Employee Name ⇅
+                    </a>
+                </th>
+
                 <th>Email</th>
+
                 <th>Phone</th>
-                <th>Salary</th>
-                <th>Joining Date</th>
+
+                <th>
+                    <a asp-action="Index"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-departmentId="@ViewBag.DepartmentId"
+                       asp-route-sortOrder="@ViewBag.SalarySort">
+                        Salary ⇅
+                    </a>
+                </th>
+
+                <th>
+                    <a asp-action="Index"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-departmentId="@ViewBag.DepartmentId"
+                       asp-route-sortOrder="@ViewBag.DateSort">
+                        Joining Date ⇅
+                    </a>
+                </th>
+
                 <th>Department</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -72,5 +150,72 @@
         </tbody>
 
     </table>
+
+    @{
+        int currentPage = ViewBag.CurrentPage;
+        int totalPages = ViewBag.TotalPages;
+    }
+
+    @if (totalPages > 1)
+    {
+        <nav aria-label="Employee pagination">
+
+            <ul class="pagination">
+
+                <!-- Previous Button -->
+                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pageNumber="@(currentPage - 1)"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-departmentId="@ViewBag.DepartmentId"
+                       asp-route-sortOrder="@ViewBag.CurrentSort">
+
+                        Previous
+
+                    </a>
+
+                </li>
+
+                <!-- Page Numbers -->
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-pageNumber="@i"
+                           asp-route-searchString="@ViewBag.SearchString"
+                           asp-route-departmentId="@ViewBag.DepartmentId"
+                           asp-route-sortOrder="@ViewBag.CurrentSort">
+
+                            @i
+
+                        </a>
+
+                    </li>
+                }
+
+                <!-- Next Button -->
+                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pageNumber="@(currentPage + 1)"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-departmentId="@ViewBag.DepartmentId"
+                       asp-route-sortOrder="@ViewBag.CurrentSort">
+
+                        Next
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </nav>
+    }
 
 </div>
